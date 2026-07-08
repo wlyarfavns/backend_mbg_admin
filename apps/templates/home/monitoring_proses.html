@@ -1,0 +1,216 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %} Live Monitoring Gizi {% endblock title %}
+
+{% block content %}
+
+<div class="header bg-primary pb-6">
+    <div class="container-fluid">
+        <div class="header-body">
+            <div class="row align-items-center py-4">
+                <div class="col-lg-6 col-7">
+                    <h6 class="h2 text-white d-inline-block mb-0">Live Monitoring</h6>
+                    <nav aria-label="breadcrumb" class="d-none d-md-inline-block ml-md-4">
+                        <ol class="breadcrumb breadcrumb-links breadcrumb-dark">
+                            <li class="breadcrumb-item"><a href="#"><i class="fas fa-home"></i></a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Pantauan Aktivitas Dapur</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid mt--6">
+    <div class="row">
+        <div class="col">
+            <div class="card shadow">
+                <div class="card-header border-0">
+                    <div class="row align-items-center">
+                        <div class="col-md-4">
+                            <h3 class="mb-0">Aktivitas Masuk (Real-time)</h3>
+                        </div>
+                        <div class="col-md-8 text-right">
+                            <form class="form-inline float-right">
+                                <select class="form-control form-control-sm mr-2" id="filterTahapan">
+                                    <option value="">Semua Tahapan</option>
+                                    <option value="Persiapan">Persiapan</option>
+                                    <option value="Memasak">Memasak</option>
+                                    <option value="Packing">Packing</option>
+                                </select>
+                                <button type="button" class="btn btn-sm btn-primary" onclick="location.reload()">
+                                    <i class="fas fa-sync"></i> Refresh Data
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table align-items-center table-flush">
+                        <thead class="thead-light">
+                            <tr>
+                                <th scope="col">Waktu</th>
+                                <th scope="col">Nama Dapur</th>
+                                <th scope="col">Tahapan</th>
+                                <th scope="col">Bukti Foto</th>
+                                <th scope="col">Status QC</th>
+                                <th scope="col">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in activities %}
+                            <tr>
+                                <td class="text-muted font-weight-bold">
+                                    {{ item.waktu }}
+                                </td>
+                                
+                                <td>
+                                    <div class="media align-items-center">
+                                        <div class="avatar avatar-sm rounded-circle mr-3 bg-gradient-info text-white">
+                                            {{ item.inisial }}
+                                        </div>
+                                        <div class="media-body">
+                                            <span class="name mb-0 text-sm font-weight-bold text-dark">{{ item.nama_dapur }}</span>
+                                            <br>
+                                            <small class="text-muted">{{ item.alamat }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    {% if 'Memasak' in item.tahap %}
+                                        <span class="badge badge-dot"><i class="bg-warning"></i> Memasak</span>
+                                    {% elif 'Packing' in item.tahap or 'Pengemasan' in item.tahap %}
+                                        <span class="badge badge-dot"><i class="bg-info"></i> Packing</span>
+                                    {% elif 'Distribusi' in item.tahap %}
+                                        <span class="badge badge-dot"><i class="bg-success"></i> Distribusi</span>
+                                    {% else %}
+                                        <span class="badge badge-dot"><i class="bg-primary"></i> {{ item.tahap }}</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary" 
+                                            onclick="lihatBukti('{{ item.img_url }}', '{{ item.nama_dapur }}', '{{ item.tahap }}')">
+                                        <i class="fas fa-camera"></i> Lihat
+                                    </button>
+                                </td>
+
+                                <td>
+                                    {% if item.status == 'proses' %}
+                                        <span class="badge badge-warning">Perlu Cek</span>
+                                    {% elif item.status == 'selesai' %}
+                                        <span class="badge badge-success">Valid / Disetujui</span>
+                                    {% else %}
+                                        <span class="badge badge-danger">Isu / Ditolak</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if item.status == 'proses' %}
+                                        <button class="btn btn-sm btn-success" title="Setujui" 
+                                                onclick="updateStatus('{{ item.id }}', 'selesai')">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-danger" title="Tolak" 
+                                                onclick="updateStatus('{{ item.id }}', 'ditolak')">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    {% else %}
+                                        <span class="text-muted text-sm"><i class="fas fa-lock"></i> Terverifikasi</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center py-5 text-muted">
+                                    <i class="fas fa-info-circle mr-2"></i> Belum ada aktivitas dapur yang masuk hari ini.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="card-footer py-4">
+                    <nav aria-label="...">
+                        <ul class="pagination justify-content-end mb-0">
+                            <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% include "includes/footer.html" %}
+</div>
+
+<div class="modal fade" id="modalBukti" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-shield-halved mr-2"></i> Verifikasi Bukti Aktivitas</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body text-center bg-secondary">
+                <img id="imgPreview" src="" class="img-fluid rounded shadow-lg" style="max-height: 500px; width: auto;">
+                <h3 class="mt-3 text-dark font-weight-bold mb-0" id="modalTitle">-</h3>
+                <p id="modalSubtitle" class="text-muted">-</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock content %}
+
+{% block javascripts %}
+<script>
+    // 1. Fungsi menampilkan modal foto
+    function lihatBukti(url, dapur, tahap) {
+        // Ganti ke placeholder jika gambar bermasalah
+        const finalUrl = url ? url : "https://via.placeholder.com/800x600?text=Foto+Aktivitas+Tidak+Ditemukan";
+        document.getElementById('imgPreview').src = finalUrl;
+        document.getElementById('modalTitle').innerText = dapur;
+        document.getElementById('modalSubtitle').innerText = "Tahapan Proses: " + tahap;
+        $('#modalBukti').modal('show');
+    }
+
+    // 2. Fungsi Validasi Status ke Backend
+    function updateStatus(activityId, newStatus) {
+        const actionText = newStatus === 'selesai' ? "MENYETUJUI" : "MENOLAK";
+        
+        if(confirm(`Apakah Anda yakin ingin ${actionText} aktivitas ini?`)) {
+            fetch(`/api/update-activity-status/${activityId}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: newStatus })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if(data.status === 'success') {
+                    // Refresh halaman untuk memperbarui status di tabel
+                    location.reload();
+                } else {
+                    alert("Gagal memperbarui status: " + (data.message || "Terjadi kesalahan sistem."));
+                }
+            })
+            .catch(err => {
+                console.error("Error:", err);
+                alert("Gagal menghubungi server.");
+            });
+        }
+    }
+
+    // 3. Auto-Refresh Halaman setiap 60 detik (Simulasi Real-time)
+    setTimeout(function(){
+       window.location.reload(1);
+    }, 60000);
+</script>
+{% endblock javascripts %}

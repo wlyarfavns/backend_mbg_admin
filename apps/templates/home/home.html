@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>formbg - Digitalisasi Program Makan Bergizi Gratis</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #4A90E2; 
+            --primary-dark: #2C5282;
+            --navy: #1A365D;
+            --text-dark: #1A202C;
+            --text-gray: #4A5568;
+            --bg-light: #F7FAFC;
+            --white: #ffffff;
+            --shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            --radius: 24px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        html { scroll-behavior: smooth; }
+        body { background-color: var(--white); color: var(--text-dark); line-height: 1.6; overflow-x: hidden; }
+        a { text-decoration: none; transition: 0.3s; }
+        ul { list-style: none; }
+
+        .container { width: 90%; max-width: 1200px; margin: 0 auto; }
+
+        /* --- NAVBAR --- */
+        .navbar {
+            position: fixed; top: 0; width: 100%; height: 85px;
+            background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(15px);
+            z-index: 1000; border-bottom: 1px solid #EDF2F7;
+            display: flex; align-items: center;
+        }
+        .navbar .container { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.8rem; font-weight: 800; color: var(--primary); letter-spacing: -1px; }
+        .logo span { color: var(--text-dark); }
+        
+        .nav-menu { display: flex; gap: 35px; align-items: center; }
+        .nav-link { font-size: 0.95rem; font-weight: 600; color: var(--text-gray); }
+        .nav-link:hover { color: var(--primary); }
+
+        .auth-btns { display: flex; gap: 12px; }
+        .btn { 
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 28px; 
+            border-radius: 50px; 
+            font-weight: 700; 
+            cursor: pointer; 
+            font-size: 0.9rem; 
+            border: none;
+            color: inherit;
+        }
+        .btn-outline { background: transparent; color: var(--primary); border: 2px solid var(--primary); }
+        .btn-outline:hover { background: var(--primary); color: white; }
+        .btn-solid { background: var(--primary); color: white !important; box-shadow: 0 4px 15px rgba(74, 144, 226, 0.25); }
+        .btn-solid:hover { background: var(--primary-dark); transform: translateY(-2px); }
+
+        /* --- HERO SECTION --- */
+        .hero { position: relative; height: 100vh; min-height: 750px; display: flex; align-items: center; overflow: hidden; padding-top: 85px; }
+        .hero-background { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+        .hero-bg-image { position: absolute; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: 1.5s ease-in-out; }
+        .hero-bg-image.active { opacity: 1; }
+        .hero-overlay { position: absolute; width: 100%; height: 100%; z-index: 2; background: linear-gradient(90deg, #fff 0%, rgba(255,255,255,0.8) 45%, transparent 100%); }
+        
+        .hero-content { position: relative; z-index: 10; max-width: 700px; text-align: left; }
+        .hero-title { font-size: 4rem; font-weight: 800; line-height: 1.1; margin-bottom: 25px; color: var(--text-dark); letter-spacing: -1.5px; }
+        .hero-title span { color: var(--primary); }
+        .hero-desc { font-size: 1.2rem; color: var(--text-gray); margin-bottom: 40px; max-width: 580px; }
+
+        /* --- SECTION STYLING --- */
+        section { padding: 100px 0; }
+        .section-header { text-align: center; margin-bottom: 60px; }
+        .section-header h2 { font-size: 2.8rem; font-weight: 800; margin-bottom: 15px; letter-spacing: -1px; }
+
+        /* --- GRID 4 (Tantangan & Layanan) --- */
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 30px; }
+        .card { padding: 40px; background: white; border-radius: var(--radius); border: 1px solid #E2E8F0; transition: 0.4s; }
+        .card:hover { transform: translateY(-10px); box-shadow: var(--shadow); border-color: var(--primary); }
+        .card i { font-size: 2.5rem; color: var(--primary); margin-bottom: 25px; display: block; }
+
+        /* --- DOWNLOAD CARD (CENTERED) --- */
+        .download-box {
+            background: linear-gradient(135deg, #4A90E2 0%, #2C5282 100%);
+            border-radius: 40px; padding: 80px 60px; color: white; text-align: center;
+            box-shadow: 0 30px 60px -12px rgba(74, 144, 226, 0.4);
+            position: relative; overflow: hidden;
+            display: flex; flex-direction: column; align-items: center;
+        }
+        .dl-badge { background: rgba(255, 255, 255, 0.2); padding: 8px 20px; border-radius: 50px; font-size: 0.9rem; font-weight: 700; margin-bottom: 25px; backdrop-filter: blur(5px); }
+        .dl-text h2 { font-size: 3.2rem; font-weight: 800; margin-bottom: 20px; line-height: 1.1; }
+        .dl-text p { font-size: 1.25rem; opacity: 0.9; margin-bottom: 45px; max-width: 700px; margin-left: auto; margin-right: auto; }
+        
+        .btn-download-app {
+            display: inline-flex; align-items: center; gap: 15px; background: white; color: var(--text-dark);
+            padding: 18px 40px; border-radius: 20px; font-weight: 800; font-size: 1.1rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        /* --- FOOTER --- */
+        .footer { background-color: var(--navy); color: white; padding: 80px 0 30px; }
+        .footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1.2fr; gap: 40px; margin-bottom: 60px; }
+        .footer-col h4 { font-size: 1.2rem; margin-bottom: 25px; font-weight: 700; position: relative; }
+        .footer-col h4::after { content: ''; position: absolute; left: 0; bottom: -8px; width: 30px; height: 2px; background-color: var(--primary); }
+        .footer-bottom { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 30px; display: flex; justify-content: space-between; align-items: center; color: #718096; }
+
+        @media (max-width: 991px) {
+            .hero-title { font-size: 2.8rem; }
+            .nav-menu { display: none; }
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+            .dl-text h2 { font-size: 2.4rem; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="container">
+            <a href="#" class="logo">form<span>bg</span></a>
+            <ul class="nav-menu">
+                <li><a href="#home" class="nav-link">Home</a></li>
+                <li><a href="#tantangan" class="nav-link">Tantangan</a></li>
+                <li><a href="#layanan" class="nav-link">Layanan</a></li>
+                <li><a href="#faq" class="nav-link">FAQ</a></li>
+            </ul>
+            <div class="auth-btns">
+                <a href="/login" class="btn btn-outline">Masuk</a>
+                <a href="/register" class="btn btn-solid">Daftar Sekarang</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero" id="home">
+        <div class="hero-background">
+            <img src="https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=1600&q=80" class="hero-bg-image active">
+            <img src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=1600&q=80" class="hero-bg-image">
+            <div class="hero-overlay"></div>
+        </div>
+        <div class="container">
+            <div class="hero-content">
+                <h1 class="hero-title">Transparansi Gizi <br>untuk <span>Masa Depan.</span></h1>
+                <p class="hero-desc">formbg hadir untuk memastikan setiap porsi makanan sampai kepada yang berhak dengan standar gizi yang terjaga melalui sistem monitoring real-time.</p>
+                <a href="/register" class="btn btn-solid" style="padding: 18px 45px; font-size: 1rem;">Daftar Sekarang</a>
+            </div>
+        </div>
+    </header>
+
+    <section id="tantangan">
+        <div class="container">
+            <div class="section-header">
+                <h2>Tantangan Program MBG</h2>
+            </div>
+            <div class="grid-4">
+                <div class="card">
+                    <i class="fas fa-database"></i>
+                    <h3>Data Tidak Akurat</h3>
+                    <p>Mencegah ketidaksinkronan data penerima dan sekolah di seluruh wilayah operasional.</p>
+                </div>
+                <div class="card">
+                    <i class="fas fa-file-signature"></i>
+                    <h3>Pemantauan Manual</h3>
+                    <p>Menghilangkan hambatan laporan berjenjang untuk respon kendala lapangan lebih cepat.</p>
+                </div>
+                <div class="card">
+                    <i class="fas fa-apple-alt"></i>
+                    <h3>Kualitas Gizi</h3>
+                    <p>Memastikan standar kandungan nutrisi tetap konsisten di setiap titik dapur produksi.</p>
+                </div>
+                <div class="card">
+                    <i class="fas fa-truck-fast"></i>
+                    <h3>Logistik</h3>
+                    <p>Menghindari risiko keterlambatan porsi makan atau kerusakan bahan baku selama perjalanan.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="layanan" class="bg-light">
+        <div class="container">
+            <div class="section-header">
+                <h2>Layanan Digital Kami</h2>
+            </div>
+            <div class="grid-4">
+                <div class="card">
+                    <i class="fas fa-clipboard-list"></i>
+                    <h3>Perencanaan Menu</h3>
+                    <p>Otomasi kalkulasi gizi dan penyusunan variasi menu sehat sesuai standar nasional.</p>
+                </div>
+                <div class="card">
+                    <i class="fas fa-box-open"></i>
+                    <h3>Manajemen Stok</h3>
+                    <p>Pantau belanja bahan baku dari supplier lokal secara transparan dan terukur.</p>
+                </div>
+                <div class="card">
+                    <i class="fas fa-chart-pie"></i>
+                    <h3>Laporan Real-time</h3>
+                    <p>Data harian yang terintegrasi langsung dari dapur ke dashboard pengawas wilayah.</p>
+                </div>
+                <div class="card">
+                    <i class="fas fa-map-marked-alt"></i>
+                    <h3>Monitoring Proses</h3>
+                    <p>Pantau setiap tahap produksi hingga makanan diterima dengan aman oleh anak-anak.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="download">
+        <div class="container">
+            <div class="download-box">
+                <div class="dl-text">
+                    <div class="dl-badge">KHUSUS PENERIMA MBG</div>
+                    <h2>Dapatkan Aplikasi formbg Sekarang!</h2>
+                    <p>Akses informasi jadwal menu harian, pantau status distribusi makanan, dan berikan umpan balik langsung sebagai penerima manfaat program MBG.</p>
+                    <a href="#" class="btn-download-app">
+                        <i class="fab fa-android"></i>
+                        <div style="text-align: left;">
+                            <span style="display: block; font-size: 0.75rem; font-weight: 600; color: var(--text-gray); line-height: 1;">DOWNLOAD UNTUK</span>
+                            <span style="font-size: 1.3rem; font-weight: 800;">Android (APK)</span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <div class="logo" style="margin-bottom: 20px; color: white;">form<span style="color: var(--primary);">bg</span></div>
+                    <p>Solusi digital terintegrasi untuk mendukung transparansi Program Makan Bergizi Gratis Nasional.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Menu</h4>
+                    <ul>
+                        <li><a href="#home" style="color: #CBD5E0;">Beranda</a></li>
+                        <li><a href="#tantangan" style="color: #CBD5E0;">Tantangan</a></li>
+                        <li><a href="#layanan" style="color: #CBD5E0;">Layanan</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Bantuan</h4>
+                    <ul>
+                        <li><a href="#" style="color: #CBD5E0;">Kebijakan Privasi</a></li>
+                        <li><a href="#" style="color: #CBD5E0;">Kontak Kami</a></li>
+                        <li><a href="#" style="color: #CBD5E0;">Panduan Pengguna</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Kontak</h4>
+                    <p style="color: #CBD5E0;">support@formbg.id</p>
+                    <p style="color: #CBD5E0;">Jakarta, Indonesia</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 formbg Indonesia. Hak Cipta Dilindungi.</p>
+                <p>Generasi Emas 2045</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const slides = document.querySelectorAll('.hero-bg-image');
+        let currentSlide = 0;
+
+        function nextSlide() {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (currentSlide + 1) % slides.length;
+            slides[currentSlide].classList.add('active');
+        }
+        setInterval(nextSlide, 5000);
+    </script>
+</body>
+
+</html>
